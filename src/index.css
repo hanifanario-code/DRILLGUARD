@@ -1,0 +1,280 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+:root[data-theme='dark'] {
+  --bg: 11 20 38;
+  --surface: 17 28 51;
+  --surface2: 22 36 64;
+  --line: 30 42 68;
+  --ink: 230 235 245;
+  --muted: 138 151 176;
+  --accent: 242 140 40;
+  --accent2: 247 166 88;
+  --on-accent: 11 20 38;
+  --brand: 242 140 40;
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg: 242 245 250;
+  --surface: 255 255 255;
+  --surface2: 238 242 248;
+  --line: 212 220 232;
+  --ink: 15 27 45;
+  --muted: 82 96 120;
+  --accent: 184 84 14;
+  --accent2: 166 72 10;
+  --on-accent: 255 255 255;
+  --brand: 184 84 14;
+  color-scheme: light;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    --header-h: 57px;
+    scroll-padding-top: calc(var(--header-h) + 64px);
+    overscroll-behavior-y: none;
+    scrollbar-gutter: stable;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--line)) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--line));
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(var(--muted) / 0.6);
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+    font-size: 15px;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0 0 auto;
+    height: env(safe-area-inset-top, 0px);
+    z-index: 45;
+    background: rgb(var(--bg));
+  }
+  .num,
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent2));
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  input,
+  select,
+  textarea {
+    @apply rounded-md border border-line bg-surface2 px-3 text-ink placeholder:text-muted/70;
+    min-height: 44px;
+  }
+  input[type='checkbox'],
+  input[type='radio'] {
+    min-height: 0;
+    width: 20px;
+    height: 20px;
+    accent-color: rgb(var(--accent2));
+  }
+  input[type='range'] {
+    @apply border-0 bg-transparent px-0;
+    accent-color: rgb(var(--accent2));
+  }
+  input[type='file'] {
+    @apply py-2;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-line bg-surface2 px-4 text-sm font-medium text-ink transition hover:border-accent2/60 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply border-accent bg-accent text-onaccent hover:bg-accent/90;
+  }
+  .btn-danger {
+    @apply border-s3/60 bg-s3/15 text-ink hover:bg-s3/25;
+  }
+  .btn-ghost {
+    @apply border-transparent bg-transparent hover:bg-surface2;
+  }
+  .panel {
+    @apply rounded-xl border border-line bg-surface;
+  }
+  .label {
+    @apply mb-1 block text-xs font-medium uppercase tracking-wide text-muted;
+  }
+  .table-wrap {
+    @apply relative max-w-full overflow-x-auto overscroll-x-contain rounded-lg border border-line;
+    /* bayangan tepi sebagai tanda tabel bisa digeser */
+    background:
+      linear-gradient(to right, rgb(var(--surface)) 30%, rgb(var(--surface) / 0)) left center / 40px 100% no-repeat local,
+      linear-gradient(to left, rgb(var(--surface)) 30%, rgb(var(--surface) / 0)) right center / 40px 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.35), transparent) left center / 12px 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.35), transparent) right center / 12px 100% no-repeat scroll;
+  }
+  .panel {
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .panel:hover {
+    border-color: rgb(var(--muted) / 0.35);
+  }
+  .dg-table {
+    @apply w-full border-collapse text-sm;
+  }
+  .dg-table th {
+    @apply whitespace-nowrap border-b border-line bg-surface2 px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted;
+  }
+  .dg-table td {
+    @apply border-b border-line px-3 py-2 align-top;
+  }
+  .dg-table tr:last-child td {
+    @apply border-b-0;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+}
+.reveal.reveal-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.55s ease,
+    transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.page-enter {
+  animation: page-in 0.35s ease both;
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes live-ping {
+  0% {
+    r: 4;
+    opacity: 0.9;
+  }
+  100% {
+    r: 13;
+    opacity: 0;
+  }
+}
+.live-ping {
+  animation: live-ping 1.4s ease-out infinite;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.toast-in {
+  animation: toast-in 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+    background: rgb(var(--accent2) / 0.18);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.row-in {
+  animation: row-in 0.5s ease both;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.anim-rise {
+  animation: rise-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes shimmer {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+.anim-shimmer {
+  background-image: linear-gradient(90deg, rgb(var(--ink)), rgb(var(--brand)), rgb(var(--ink)));
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 3s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim-rise,
+  .anim-shimmer,
+  .page-enter,
+  .live-ping,
+  .toast-in,
+  .row-in {
+    animation: none;
+  }
+  .anim-shimmer {
+    color: rgb(var(--ink));
+    background: none;
+  }
+}
+
+.recharts-cartesian-axis-tick-value {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+}
+.recharts-wrapper:focus,
+.recharts-surface:focus {
+  outline: none;
+}

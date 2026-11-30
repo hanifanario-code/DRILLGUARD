@@ -1,0 +1,9 @@
+node_modules
+dist
+
+# bukan bagian dari kode sumber
+paper-hasil-pembahasan/
+drillguard-web.zip
+.claude/
+*.log
+.DS_Store
