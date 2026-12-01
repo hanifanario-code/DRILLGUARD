@@ -54,8 +54,8 @@ describe('Skenario 1: stuck pipe dominan', () => {
     expect(t).toContain('stuck pipe');
     expect(t).toContain('WOB, RPM, dan torsi');
   });
-  it('RBES HSSE: zona merah dengan PTW → Pantau', () => {
-    expect(say('bagaimana kondisi HSSE?', ctx)).toContain('Tingkat risiko HSSE: Pantau');
+  it('RBES HSSE: zona merah dengan PTW → Waspada', () => {
+    expect(say('bagaimana kondisi HSSE?', ctx)).toContain('Tingkat risiko HSSE: Waspada');
     expect(say('siapa di zona merah?', ctx)).toContain('PTW aktif');
   });
 });

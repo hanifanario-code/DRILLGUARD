@@ -280,14 +280,14 @@ function hsseReply(ctx: AssistantContext): AssistantReply {
   const zc = zoneCounts(ctx.personnel, z);
   const input: HsseInput = { ...ctx.hsse, redZonePersons: ctx.personnel.length ? zc.merah : null, yellowZonePersons: ctx.personnel.length ? zc.kuning : null };
   const res = hsseRisk(input, ctx.incidents);
-  const lvl = ['Aman', 'Pantau', 'Bahaya'][res.level];
+  const lvl = ['Aman', 'Waspada', 'Bahaya'][res.level];
   if (res.checks.length === 0)
     return {
       intent: 'hsse',
       lines: ['Risiko HSSE belum bisa dinilai: belum ada pembacaan gas/angin, personel di peta zona, atau catatan insiden.'],
       links: [{ label: 'Buka HSSE Monitoring', to: '/hsse' }],
     };
-  const lines = [`Tingkat risiko HSSE: ${lvl} (dinilai terpisah dari Indeks Risiko NPT).`, ...res.checks.map((c) => `• ${c.label}: ${['aman', 'pantau', 'bahaya'][c.level]}, ${c.reason}.`)];
+  const lines = [`Tingkat risiko HSSE: ${lvl} (dinilai terpisah dari Indeks Risiko NPT).`, ...res.checks.map((c) => `• ${c.label}: ${['aman', 'waspada', 'bahaya'][c.level]}, ${c.reason}.`)];
   const recs = hsseRecommendations(res.checks);
   if (recs.length) {
     lines.push('Tindakan pencegahan:');

@@ -452,6 +452,13 @@ describe('zona personel HSSE', () => {
     expect(evaluateHsse({ ...base, windSpeed: 49.9 }).level).toBe(1);
     expect(evaluateHsse({ ...base, windSpeed: 50 }).level).toBe(2);
   });
+  it('zona merah & kuning yang kosong tampil sebagai Aman, label memakai istilah paper', () => {
+    const base = { h2sPpm: null, lelPct: null, lelSetpoint: null, ptwActive: false, windSpeed: null, craneWindLimit: null };
+    const r = evaluateHsse({ ...base, redZonePersons: 0, yellowZonePersons: 0 });
+    expect(r.level).toBe(0);
+    expect(r.checks.map((c) => [c.label, c.level])).toEqual([['Zona merah', 0], ['Zona kuning', 0]]);
+    expect(r.checks[1].reason).toBe('Tidak ada personel di zona kuning');
+  });
   it('rekomendasi angin waspada berbeda dari batas crane yang belum diisi', () => {
     const base = { h2sPpm: null, lelPct: null, lelSetpoint: null, redZonePersons: null, ptwActive: true };
     const caution = hsseRecommendations(evaluateHsse({ ...base, windSpeed: 30, craneWindLimit: 36 }).checks);

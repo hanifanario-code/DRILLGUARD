@@ -322,7 +322,7 @@ export function ZoneMap({
             <p className="mt-2 text-xs text-muted">Nilai awal 10 / 25 / 50 m adalah asumsi aplikasi. Sesuaikan dengan zonasi red/yellow zone di rig operator.</p>
           </details>
           <Explain className="!text-xs">
-            Titik pusat adalah well center (rotary table) di lantai bor, karena red zone di rig adalah area di sekitar penanganan pipa. Laptop berperan sebagai pos
+            Titik pusat adalah well center (rotary table) di lantai bor, karena zona merah (red zone) di rig adalah area di sekitar penanganan pipa. Laptop berperan sebagai pos
             pemantauan di area aman (zona hijau). Seret titik personel untuk memindahkan, atau pilih titik lalu gunakan tombol panah (Shift = 5 m). Di lapangan,
             posisi dapat berasal dari tag UWB/BLE yang dipakai personel atau modul kamera.
           </Explain>

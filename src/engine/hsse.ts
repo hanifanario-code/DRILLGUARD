@@ -1,4 +1,4 @@
-export type HsseLevel = 0 | 1 | 2; // aman, pantau, bahaya
+export type HsseLevel = 0 | 1 | 2; // aman, waspada, bahaya
 
 export interface HsseInput {
   h2sPpm: number | null;
@@ -60,18 +60,20 @@ export function evaluateHsse(i: HsseInput): { level: HsseLevel; checks: HsseChec
   }
   if (i.redZonePersons !== null) {
     const n = i.redZonePersons;
-    if (n <= 0) checks.push({ key: 'red', label: 'Red zone', level: 0, reason: 'Tidak ada personel di red zone' });
+    if (n <= 0) checks.push({ key: 'red', label: 'Zona merah', level: 0, reason: 'Tidak ada personel di zona merah' });
     else if (i.ptwActive)
-      checks.push({ key: 'red', label: 'Red zone', level: 1, reason: `${n} personel di red zone dengan PTW aktif` });
+      checks.push({ key: 'red', label: 'Zona merah', level: 1, reason: `${n} personel di zona merah dengan PTW aktif` });
     else
-      checks.push({ key: 'red', label: 'Red zone', level: 2, reason: `${n} personel di red zone tanpa PTW aktif` });
+      checks.push({ key: 'red', label: 'Zona merah', level: 2, reason: `${n} personel di zona merah tanpa PTW aktif` });
   }
-  if (i.yellowZonePersons !== null && i.yellowZonePersons !== undefined && i.yellowZonePersons > 0) {
+  if (i.yellowZonePersons !== null && i.yellowZonePersons !== undefined) {
     const n = i.yellowZonePersons;
     checks.push(
-      i.ptwActive
-        ? { key: 'yellow', label: 'Zona kuning', level: 0, reason: `${n} personel di zona kuning dengan PTW aktif` }
-        : { key: 'yellow', label: 'Zona kuning', level: 1, reason: `${n} personel di zona kuning tanpa PTW aktif` },
+      n <= 0
+        ? { key: 'yellow', label: 'Zona kuning', level: 0, reason: 'Tidak ada personel di zona kuning' }
+        : i.ptwActive
+          ? { key: 'yellow', label: 'Zona kuning', level: 0, reason: `${n} personel di zona kuning dengan PTW aktif` }
+          : { key: 'yellow', label: 'Zona kuning', level: 1, reason: `${n} personel di zona kuning tanpa PTW aktif` },
     );
   }
   if (i.windSpeed !== null) {
@@ -164,8 +166,8 @@ export function hsseRecommendations(checks: HsseCheck[]): { key: string; level: 
             : 'Lengkapi setpoint alarm %LEL agar status gas mudah terbakar dapat dinilai.'
           : c.key === 'red'
             ? c.level === 2
-              ? 'Keluarkan personel dari red zone sampai Permit to Work diterbitkan.'
-              : 'Batasi jumlah personel di red zone dan pastikan pengawasan sesuai PTW.'
+              ? 'Keluarkan personel dari zona merah sampai Permit to Work diterbitkan.'
+              : 'Batasi jumlah personel di zona merah dan pastikan pengawasan sesuai PTW.'
             : c.key === 'yellow'
               ? 'Pastikan personel di zona kuning berwenang, memakai APD lengkap, dan siap menjauh bila zona merah aktif.'
             : c.key === 'wind'

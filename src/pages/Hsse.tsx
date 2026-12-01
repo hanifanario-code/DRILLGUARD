@@ -16,7 +16,7 @@ import { useAnalysis, useWorkspace } from '../store/workspace';
 
 const LEVEL: Record<HsseLevel, { label: string; color: string; icon: typeof ShieldCheck }> = {
   0: { label: 'Aman', color: '#2FBF71', icon: ShieldCheck },
-  1: { label: 'Pantau', color: '#EAB308', icon: TriangleAlert },
+  1: { label: 'Waspada', color: '#EAB308', icon: TriangleAlert },
   2: { label: 'Bahaya', color: '#EF4444', icon: ShieldAlert },
 };
 const SEV_COLOR: Record<IncidentSeverity, string> = { rendah: '#2FBF71', sedang: '#EAB308', tinggi: '#EF4444' };
@@ -317,7 +317,7 @@ export default function HssePage() {
             </table>
           </div>
         )}
-        <Explain className="mt-3">Kejadian yang masih terbuka menaikkan risiko HSSE: keparahan tinggi → Bahaya, lainnya → Pantau. Kejadian yang ditutup tidak dihitung.</Explain>
+        <Explain className="mt-3">Kejadian yang masih terbuka menaikkan risiko HSSE: keparahan tinggi → Bahaya, lainnya → Waspada. Kejadian yang ditutup tidak dihitung.</Explain>
       </Card>
 
       <ConfirmDialog
