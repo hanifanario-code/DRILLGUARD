@@ -23,6 +23,11 @@ export interface HsseCheck {
 
 export const H2S_LIMITS = { alarm: 10, fixedSetpoint: 20, idlh: 100 };
 
+/** Angin dianggap "waspada" saat mencapai 80% batas crane operator (asumsi aplikasi, dapat disesuaikan). */
+export const WIND_CAUTION_RATIO = 0.8;
+
+const WIND_LIMIT_MISSING = 'Batas angin crane belum diisi';
+
 export function evaluateHsse(i: HsseInput): { level: HsseLevel; checks: HsseCheck[] } {
   const checks: HsseCheck[] = [];
   if (i.h2sPpm !== null) {
@@ -71,13 +76,20 @@ export function evaluateHsse(i: HsseInput): { level: HsseLevel; checks: HsseChec
   }
   if (i.windSpeed !== null) {
     if (i.craneWindLimit === null)
-      checks.push({ key: 'wind', label: 'Angin & crane', level: 1, reason: 'Batas angin crane belum diisi' });
+      checks.push({ key: 'wind', label: 'Angin & crane', level: 1, reason: WIND_LIMIT_MISSING });
     else if (i.windSpeed >= i.craneWindLimit)
       checks.push({
         key: 'wind',
         label: 'Angin & crane',
         level: 2,
         reason: `Angin ${i.windSpeed} ≥ batas crane ${i.craneWindLimit}: hentikan operasi angkat`,
+      });
+    else if (i.windSpeed >= WIND_CAUTION_RATIO * i.craneWindLimit)
+      checks.push({
+        key: 'wind',
+        label: 'Angin & crane',
+        level: 1,
+        reason: `Angin ${i.windSpeed} ≥ ${Math.round(WIND_CAUTION_RATIO * 100)}% batas crane ${i.craneWindLimit}: siapkan penghentian operasi angkat`,
       });
     else
       checks.push({
@@ -159,7 +171,9 @@ export function hsseRecommendations(checks: HsseCheck[]): { key: string; level: 
             : c.key === 'wind'
               ? c.level === 2
                 ? 'Hentikan operasi angkat crane sampai angin di bawah batas operator.'
-                : 'Lengkapi batas angin crane agar status operasi angkat dapat dinilai.'
+                : c.reason === WIND_LIMIT_MISSING
+                  ? 'Lengkapi batas angin crane agar status operasi angkat dapat dinilai.'
+                  : 'Siapkan penghentian operasi angkat crane dan pantau kecepatan angin; hentikan bila angin mencapai batas operator.'
               : c.key === 'incident'
                 ? 'Tindak lanjuti kejadian yang masih terbuka: investigasi penyebab, tetapkan penanggung jawab, lalu tutup setelah tindakan selesai.'
                 : '';

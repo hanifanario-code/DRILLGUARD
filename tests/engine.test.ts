@@ -444,4 +444,19 @@ describe('zona personel HSSE', () => {
     expect(evaluateHsse({ ...base, redZonePersons: 0, yellowZonePersons: c.kuning, ptwActive: false }).level).toBe(1);
     expect(evaluateHsse({ ...base, redZonePersons: 0, yellowZonePersons: c.kuning, ptwActive: true }).level).toBe(0);
   });
+  it('angin: aman < 80% batas crane, waspada ≥ 80%, bahaya ≥ batas', () => {
+    const base = { h2sPpm: null, lelPct: null, lelSetpoint: null, redZonePersons: null, ptwActive: true, craneWindLimit: 50 };
+    expect(evaluateHsse({ ...base, windSpeed: 15 }).level).toBe(0);
+    expect(evaluateHsse({ ...base, windSpeed: 39.9 }).level).toBe(0);
+    expect(evaluateHsse({ ...base, windSpeed: 40 }).level).toBe(1);
+    expect(evaluateHsse({ ...base, windSpeed: 49.9 }).level).toBe(1);
+    expect(evaluateHsse({ ...base, windSpeed: 50 }).level).toBe(2);
+  });
+  it('rekomendasi angin waspada berbeda dari batas crane yang belum diisi', () => {
+    const base = { h2sPpm: null, lelPct: null, lelSetpoint: null, redZonePersons: null, ptwActive: true };
+    const caution = hsseRecommendations(evaluateHsse({ ...base, windSpeed: 30, craneWindLimit: 36 }).checks);
+    const missing = hsseRecommendations(evaluateHsse({ ...base, windSpeed: 30, craneWindLimit: null }).checks);
+    expect(caution[0].text).toMatch(/Siapkan penghentian/);
+    expect(missing[0].text).toMatch(/Lengkapi batas angin crane/);
+  });
 });
