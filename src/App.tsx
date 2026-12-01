@@ -18,6 +18,7 @@ import HssePage from './pages/Hsse';
 import DataPage from './pages/DataModel';
 import GuidePage from './pages/Guide';
 import EvaluationPage from './pages/Evaluation';
+import WatchModePage from './pages/WatchMode';
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const user = useAuth((s) => s.user);
@@ -41,6 +42,8 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<LoginPage mode="login" />} />
         <Route path="/daftar" element={<LoginPage mode="register" />} />
+        {/* Mode Jam dibuka di HP pekerja lewat tautan kanal; tidak perlu login */}
+        <Route path="/jam" element={<WatchModePage />} />
         <Route
           element={
             <RequireAuth>

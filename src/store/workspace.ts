@@ -59,6 +59,8 @@ export interface Workspace {
   zones?: ZoneConfig;
   /** koordinat GPS pusat sumur, ditetapkan pengguna dari GPS perangkat (opsional) */
   gpsOrigin?: GeoPoint;
+  /** kanal pesan ke jam pekerja (ntfy.sh, acak) */
+  watchChannel?: string;
   tourDone: boolean;
   updatedAt: number;
 }

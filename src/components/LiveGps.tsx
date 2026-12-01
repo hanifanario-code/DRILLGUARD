@@ -177,11 +177,11 @@ export function LiveGps({
 
       <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-2 text-xs">
         <Watch size={14} className="text-muted" aria-hidden />
-        <span className="font-medium">Jam pekerja (UWB/BLE)</span>
+        <span className="font-medium">Posisi dari tag UWB/BLE di jam</span>
         <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-2 py-0.5 font-semibold text-muted">
-          <span className="h-2 w-2 rounded-full bg-[#8A97B0]" aria-hidden /> Belum terhubung
+          <span className="h-2 w-2 rounded-full bg-[#8A97B0]" aria-hidden /> Rencana pengembangan
         </span>
-        <span className="text-muted">Rencana pengembangan: peringatan HSSE dikirim ke jam. Saat ini sumber posisi realtime adalah GPS perangkat ini.</span>
+        <span className="text-muted">Saat ini sumber posisi realtime adalah GPS perangkat ini; pesan &amp; getar ke jam diatur di panel Jam pekerja.</span>
       </div>
       {origin && (
         <p className="mt-1 text-[11px] text-muted">

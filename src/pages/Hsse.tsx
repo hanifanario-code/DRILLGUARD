@@ -4,6 +4,7 @@ import { Card, ConfirmDialog, cx, Disclaimer, Explain, Field, NumberInput, PageH
 import { SectionNav } from '../components/ux';
 import { ZoneMap } from '../components/ZoneMap';
 import { LiveGps } from '../components/LiveGps';
+import { WatchLinkPanel } from '../components/WatchLinkPanel';
 import type { GeoPoint } from '../engine/geo';
 import { DEFAULT_ZONES, validZones, zoneCounts, type Person, type ZoneConfig } from '../engine/zones';
 import { EVENT_LABEL } from '../engine/classify';
@@ -38,6 +39,7 @@ export default function HssePage() {
   const set = (patch: Partial<HsseInput>) => update((w) => ({ ...w, hsse: { ...w.hsse, ...patch } }));
   const setPeople = useCallback((fn: (p: Person[]) => Person[]) => update((w) => ({ ...w, personnel: fn(w.personnel ?? []) })), [update]);
   const setZones = useCallback((z: ZoneConfig) => update((w) => ({ ...w, zones: z })), [update]);
+  const setWatchChannel = useCallback((c: string | undefined) => update((w) => ({ ...w, watchChannel: c })), [update]);
   const setGpsOrigin = useCallback((o: GeoPoint | undefined) => update((w) => ({ ...w, gpsOrigin: o })), [update]);
   const zc = zoneCounts(people, validZones(zones) ? zones : DEFAULT_ZONES);
   // Jumlah personel di zona diambil dari peta (bukan diketik manual).
@@ -121,8 +123,9 @@ export default function HssePage() {
             ? `${people.length} personel terpantau: ${zc.merah} di zona merah, ${zc.kuning} di zona kuning, ${zc.hijau} di zona hijau`
             : 'Pusat peta adalah well center (menara bor); laptop berada di pos pemantauan zona hijau. Tandai posisi personel di sekitarnya'}
         </p>
-        <div className="mb-4">
+        <div className="mb-4 grid gap-3 xl:grid-cols-2">
           <LiveGps origin={ws.gpsOrigin} onOrigin={setGpsOrigin} zones={validZones(zones) ? zones : DEFAULT_ZONES} onPeople={setPeople} />
+          <WatchLinkPanel channel={ws.watchChannel} onChannel={setWatchChannel} level={res.level} checks={res.checks} firstRec={recs[0]?.text} />
         </div>
         <ZoneMap people={people} zones={zones} onPeople={setPeople} onZones={setZones} />
       </section>
