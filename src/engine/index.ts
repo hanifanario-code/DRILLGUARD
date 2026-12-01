@@ -14,3 +14,4 @@ export * from './time';
 export * from './daily';
 export * from './scenario';
 export * from './zones';
+export * from './geo';

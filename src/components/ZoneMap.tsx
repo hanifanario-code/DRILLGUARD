@@ -7,6 +7,7 @@ import { useChartTheme } from './charts/theme';
 import { cx, Explain, Field, NumberInput } from './ui';
 
 const SIZE = 440; // viewBox
+const GPS_COLOR = '#38BDF8';
 const PAD = 26;
 
 /**
@@ -47,6 +48,7 @@ export function ZoneMap({
     const id = window.setInterval(() => {
       onPeople((ps) =>
         ps.map((p) => {
+          if (p.source === 'gps') return p; // posisi GPS asli tidak ikut disimulasikan
           let x = p.x + (Math.random() - 0.5) * 3;
           let y = p.y + (Math.random() - 0.5) * 3;
           const d = Math.hypot(x, y);
@@ -192,6 +194,8 @@ export function ZoneMap({
                   style={{ transform: `translate(${s.cx}px, ${s.cy}px)`, transition: drag === p.id || !sim ? undefined : 'transform 0.9s linear' }}
                   onPointerDown={(e) => {
                     e.stopPropagation();
+                    setSelected(p.id);
+                    if (p.source === 'gps') return; // posisi dari GPS, tidak diseret manual
                     (e.currentTarget.ownerSVGElement as SVGSVGElement).setPointerCapture(e.pointerId);
                     setDrag(p.id);
                     setSelected(p.id);
@@ -208,7 +212,16 @@ export function ZoneMap({
                   }}
                 >
                   {z === 'merah' && <circle r={9} fill="none" stroke={ZONE_META.merah.color} strokeWidth={2} className="live-ping" />}
+                  {p.source === 'gps' && <circle r={12.5} fill="none" stroke={GPS_COLOR} strokeWidth={2} strokeDasharray="3 2" />}
                   <circle r={sel ? 10 : 8} fill={ZONE_META[z].color} stroke={sel ? c.ink : c.bg} strokeWidth={2} />
+                  {p.source === 'gps' && (
+                    <g transform="translate(10 6)" pointerEvents="none">
+                      <rect x={0} y={-6} width={22} height={11} rx={5.5} fill={GPS_COLOR} />
+                      <text x={11} y={2.5} textAnchor="middle" fill="#0B1426" fontSize={7.5} fontWeight={800}>
+                        GPS
+                      </text>
+                    </g>
+                  )}
                   <text y={4} textAnchor="middle" fill="#0B1426" fontSize={9} fontWeight={700} pointerEvents="none">
                     {k + 1}
                   </text>
@@ -237,6 +250,14 @@ export function ZoneMap({
             <li className="flex items-center gap-1.5">
               <Laptop size={12} aria-hidden /> laptop = pos pemantauan (zona hijau)
             </li>
+            {people.some((p) => p.source === 'gps') && (
+              <li className="flex items-center gap-1.5">
+                <span className="rounded-full px-1.5 text-[10px] font-extrabold text-[#0B1426]" style={{ background: GPS_COLOR }}>
+                  GPS
+                </span>
+                posisi realtime perangkat
+              </li>
+            )}
           </ul>
         </div>
 

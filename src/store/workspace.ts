@@ -5,6 +5,7 @@ import { analyze, type Analysis } from '../engine/pipeline';
 import { DEFAULT_PARAMS, DEFAULT_WELL, type ModelParams, type WellInfo } from '../engine/params';
 import type { HsseInput, Incident } from '../engine/hsse';
 import type { Person, ZoneConfig } from '../engine/zones';
+import type { GeoPoint } from '../engine/geo';
 import type { LogRow } from '../engine/types';
 import { useAuth } from './auth';
 import { activeLog, ensureLogs, syncActive, type OpLog } from './logs';
@@ -56,6 +57,8 @@ export interface Workspace {
   personnel?: Person[];
   /** jari-jari zona (asumsi pengguna) */
   zones?: ZoneConfig;
+  /** koordinat GPS pusat sumur, ditetapkan pengguna dari GPS perangkat (opsional) */
+  gpsOrigin?: GeoPoint;
   tourDone: boolean;
   updatedAt: number;
 }

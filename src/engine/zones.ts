@@ -18,6 +18,8 @@ export interface Person {
   role: string;
   x: number;
   y: number;
+  /** asal posisi: 'gps' = GPS perangkat (realtime); kosong = diisi manual di peta */
+  source?: 'gps';
 }
 
 export type ZoneId = 'merah' | 'kuning' | 'hijau' | 'luar';

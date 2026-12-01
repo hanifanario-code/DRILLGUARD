@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   analyze,
   zoneOf,
+  geoToLocal,
+  DEFAULT_ZONES,
   zoneCounts,
   bearingLabel,
   confusionMetrics,
@@ -451,6 +453,16 @@ describe('zona personel HSSE', () => {
     expect(evaluateHsse({ ...base, windSpeed: 40 }).level).toBe(1);
     expect(evaluateHsse({ ...base, windSpeed: 49.9 }).level).toBe(1);
     expect(evaluateHsse({ ...base, windSpeed: 50 }).level).toBe(2);
+  });
+  it('GPS → koordinat lokal: 0,0001° lintang ≈ 11,1 m ke utara; bujur ke timur', () => {
+    const o = { lat: -6.2, lon: 106.8 };
+    const n = geoToLocal(o, { lat: -6.1999, lon: 106.8 });
+    expect(n.x).toBeCloseTo(0, 6);
+    expect(n.y).toBeCloseTo(11.12, 1);
+    const e = geoToLocal(o, { lat: -6.2, lon: 106.8001 });
+    expect(e.y).toBeCloseTo(0, 6);
+    expect(e.x).toBeCloseTo(11.06, 1);
+    expect(zoneOf(n, DEFAULT_ZONES)).toBe('kuning');
   });
   it('zona merah & kuning yang kosong tampil sebagai Aman, label memakai istilah paper', () => {
     const base = { h2sPpm: null, lelPct: null, lelSetpoint: null, ptwActive: false, windSpeed: null, craneWindLimit: null };
