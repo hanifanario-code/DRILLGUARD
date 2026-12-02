@@ -23,6 +23,9 @@ export default function WatchModePage() {
   const swReg = useRef<ServiceWorkerRegistration | null>(null);
   const lock = useRef<{ release: () => Promise<void> } | null>(null);
   const canVibrate = 'vibrate' in navigator;
+  // iPhone/iPad (termasuk iPadOS yang mengaku Mac) tidak punya Vibration API di peramban mana pun
+  const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const [copied, setCopied] = useState(false);
 
   const alert = useCallback((m: WatchMsg) => {
     if (canVibrate) navigator.vibrate(VIBRATE[m.level]);
@@ -145,12 +148,44 @@ export default function WatchModePage() {
           {cur && <p className="mt-2 font-mono text-xs text-muted">{clock(cur.at)}</p>}
         </section>
 
+        {!canVibrate && (
+          <section className="space-y-2 rounded-xl border-2 border-s2 bg-s2/10 p-3 text-sm" aria-live="polite">
+            <p className="font-semibold">Peramban ini tidak bisa menggetarkan HP</p>
+            <p className="text-xs">
+              {isIos
+                ? 'Safari/Chrome di iPhone tidak mendukung getar dari situs web (batasan Apple). Pakai aplikasi ntfy agar HP bergetar:'
+                : 'Kemungkinan tautan terbuka di peramban dalam aplikasi (mis. WhatsApp). Buka di Chrome, atau pakai aplikasi ntfy:'}
+            </p>
+            <ol className="list-decimal space-y-1 pl-5 text-xs">
+              <li>Pasang aplikasi ntfy ({isIos ? 'App Store' : 'Play Store'}, gratis).</li>
+              <li>
+                Tambah langganan (+): server <span className="font-mono">ntfy.sh</span>, topik:
+              </li>
+            </ol>
+            <div className="flex items-center gap-2">
+              <code className="min-w-0 flex-1 truncate rounded-md border border-line bg-bg px-2 py-1.5 font-mono text-xs">{channel}</code>
+              <button
+                className="btn !px-3 text-xs"
+                onClick={() => {
+                  void navigator.clipboard?.writeText(channel).then(() => {
+                    setCopied(true);
+                    window.setTimeout(() => setCopied(false), 1500);
+                  });
+                }}
+              >
+                {copied ? 'Tersalin' : 'Salin topik'}
+              </button>
+            </div>
+            <p className="text-xs text-muted">Pesan Bahaya dikirim dengan prioritas maksimum, jadi aplikasi ntfy akan bergetar walau layar terkunci.</p>
+          </section>
+        )}
+
         {!armed ? (
           <>
             <button className="btn btn-primary w-full justify-center !py-3" onClick={() => void arm()}>
-              <BellRing size={18} /> Aktifkan getar &amp; notifikasi
+              <BellRing size={18} /> {canVibrate ? <>Aktifkan getar &amp; notifikasi</> : 'Aktifkan notifikasi'}
             </button>
-            <p className="text-center text-xs text-s2">Ketuk sekali dulu: peramban hanya mengizinkan getar setelah ada sentuhan di halaman ini.</p>
+            {canVibrate && <p className="text-center text-xs text-s2">Ketuk sekali dulu: peramban hanya mengizinkan getar setelah ada sentuhan di halaman ini.</p>}
           </>
         ) : (
           <div className="grid grid-cols-2 gap-2">
