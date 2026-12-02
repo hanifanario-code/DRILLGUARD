@@ -1,7 +1,7 @@
-import { BellRing, Smartphone, Vibrate, Watch, Zap } from 'lucide-react';
+import { BellRing, ExternalLink, Smartphone, Vibrate, Watch, Zap } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { LEVEL_COLOR, LEVEL_NAME, parseNtfy, sendAck, subscribe, validChannel, VIBRATE, type WatchMsg } from '../lib/watchLink';
+import { LEVEL_COLOR, LEVEL_NAME, ntfyAppUrl, parseNtfy, sendAck, subscribe, validChannel, VIBRATE, type WatchMsg } from '../lib/watchLink';
 
 type NotifOpts = NotificationOptions & { vibrate?: number[]; renotify?: boolean; requireInteraction?: boolean };
 
@@ -65,6 +65,36 @@ export default function WatchModePage() {
     return () => window.clearInterval(t);
   }, [channel]);
 
+  const keepAwake = useCallback(async () => {
+    const wl = (navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> } }).wakeLock;
+    if (!wl) return;
+    try {
+      lock.current = await wl.request('screen');
+      setAwake(true);
+    } catch {
+      setAwake(false);
+    }
+  }, []);
+
+  const toggleAwake = async () => {
+    if (lock.current) {
+      await lock.current.release();
+      lock.current = null;
+      setAwake(false);
+      return;
+    }
+    await keepAwake();
+  };
+
+  // Wake lock lepas saat halaman disembunyikan; minta lagi saat halaman tampil kembali
+  useEffect(() => {
+    const onVis = () => {
+      if (document.visibilityState === 'visible' && awake) void keepAwake();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, [awake, keepAwake]);
+
   const arm = async () => {
     if ('serviceWorker' in navigator) {
       try {
@@ -77,23 +107,7 @@ export default function WatchModePage() {
     if ('Notification' in window) setPerm(await Notification.requestPermission());
     if (canVibrate) navigator.vibrate(VIBRATE[0]);
     setArmed(true);
-  };
-
-  const toggleAwake = async () => {
-    if (lock.current) {
-      await lock.current.release();
-      lock.current = null;
-      setAwake(false);
-      return;
-    }
-    const wl = (navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> } }).wakeLock;
-    if (!wl) return;
-    try {
-      lock.current = await wl.request('screen');
-      setAwake(true);
-    } catch {
-      setAwake(false);
-    }
+    void keepAwake();
   };
 
   const cur = msgs[0];
@@ -132,9 +146,12 @@ export default function WatchModePage() {
         </section>
 
         {!armed ? (
-          <button className="btn btn-primary w-full justify-center !py-3" onClick={() => void arm()}>
-            <BellRing size={18} /> Aktifkan getar &amp; notifikasi
-          </button>
+          <>
+            <button className="btn btn-primary w-full justify-center !py-3" onClick={() => void arm()}>
+              <BellRing size={18} /> Aktifkan getar &amp; notifikasi
+            </button>
+            <p className="text-center text-xs text-s2">Ketuk sekali dulu: peramban hanya mengizinkan getar setelah ada sentuhan di halaman ini.</p>
+          </>
         ) : (
           <div className="grid grid-cols-2 gap-2">
             <button className="btn justify-center" onClick={() => alert({ id: 'tes', kind: 'pesan', level: 2, title: 'Tes getar · DRILLGUARD', text: 'Ini tes getar dan notifikasi di HP dan jam.', at: Date.now() })}>
@@ -166,9 +183,13 @@ export default function WatchModePage() {
           </section>
         )}
 
+        <a className="btn w-full justify-center" href={ntfyAppUrl(channel)}>
+          <ExternalLink size={16} /> Langganan di aplikasi ntfy (getar saat layar terkunci)
+        </a>
+
         <p className="flex items-start gap-2 rounded-lg border border-line bg-surface2 p-3 text-xs text-muted">
           <Smartphone size={14} className="mt-0.5 shrink-0" aria-hidden />
-          Jam Wear OS (mis. OPPO Watch) menerima notifikasi ini dari HP lewat aplikasi pendampingnya dan ikut bergetar, selama notifikasi Chrome diizinkan tampil di jam. Biarkan halaman ini terbuka.
+          Jam Wear OS (mis. OPPO Watch) menerima notifikasi ini dari HP lewat aplikasi pendampingnya dan ikut bergetar, selama notifikasi Chrome (atau aplikasi ntfy) diizinkan tampil di jam. Halaman ini hanya bergetar selama terbuka dan layar menyala; untuk layar terkunci, pakai aplikasi ntfy.
         </p>
       </div>
     </main>

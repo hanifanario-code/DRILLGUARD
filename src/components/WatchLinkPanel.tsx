@@ -1,11 +1,13 @@
-import { Check, CheckCheck, Copy, Link2, Send, Watch } from 'lucide-react';
+import { BellRing, Check, CheckCheck, Copy, Link2, Send, Watch } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { HsseCheck, HsseLevel } from '../engine/hsse';
-import { LEVEL_COLOR, LEVEL_NAME, newChannel, newMsgId, parseAck, publish, ackTopic, subscribe, watchUrl, type WatchLevel, type WatchMsg } from '../lib/watchLink';
+import { LEVEL_COLOR, LEVEL_NAME, newChannel, newMsgId, ntfyAppUrl, parseAck, publish, ackTopic, subscribe, watchUrl, type WatchLevel, type WatchMsg } from '../lib/watchLink';
 import { cx } from './ui';
 
 interface Sent {
+  /** msg.id = kunci lokal; serverId = id pesan dari ntfy (untuk tanda terima) */
   msg: WatchMsg;
+  serverId?: string;
   state: 'mengirim' | 'terkirim' | 'diterima' | 'gagal';
 }
 
@@ -33,6 +35,8 @@ export function WatchLinkPanel({
   const [now, setNow] = useState(() => Date.now());
   const [copied, setCopied] = useState(false);
   const lastLevel = useRef<HsseLevel>(level);
+  // tanda terima yang datang sebelum respons publish (id server belum diketahui)
+  const earlyAcks = useRef(new Set<string>());
 
   useEffect(() => {
     const t = window.setInterval(() => setNow(Date.now()), 5000);
@@ -46,7 +50,9 @@ export function WatchLinkPanel({
       const id = parseAck(data);
       if (id === null) return;
       setLastSeen(Date.now());
-      if (id) setLog((l) => l.map((s) => (s.msg.id === id ? { ...s, state: 'diterima' } : s)));
+      if (!id) return;
+      earlyAcks.current.add(id);
+      setLog((l) => l.map((s) => (s.serverId === id ? { ...s, state: 'diterima' } : s)));
     });
   }, [channel]);
 
@@ -55,8 +61,9 @@ export function WatchLinkPanel({
     const msg: WatchMsg = { ...m, id: newMsgId(), at: Date.now() };
     setLog((l) => [{ msg, state: 'mengirim' as const }, ...l].slice(0, 8));
     try {
-      await publish(channel, msg);
-      setLog((l) => l.map((s) => (s.msg.id === msg.id && s.state === 'mengirim' ? { ...s, state: 'terkirim' } : s)));
+      const serverId = await publish(channel, msg);
+      const got = earlyAcks.current.has(serverId);
+      setLog((l) => l.map((s) => (s.msg.id === msg.id ? { ...s, serverId, state: got ? 'diterima' : s.state === 'mengirim' ? 'terkirim' : s.state } : s)));
     } catch {
       setLog((l) => l.map((s) => (s.msg.id === msg.id ? { ...s, state: 'gagal' } : s)));
     }
@@ -162,6 +169,19 @@ export function WatchLinkPanel({
               ))}
             </ul>
           )}
+
+          <div className="mt-3 rounded-lg border border-line bg-bg p-2.5 text-xs">
+            <div className="flex items-center gap-1.5 font-semibold">
+              <BellRing size={14} className="text-accent2" aria-hidden /> Agar tetap bergetar saat layar HP terkunci
+            </div>
+            <p className="mt-1 text-muted">
+              Pasang aplikasi <span className="font-semibold text-ink">ntfy</span> (gratis, Play Store) di HP pekerja, lalu buka{' '}
+              <a className="font-mono text-accent2 underline" href={ntfyAppUrl(channel)}>
+                {ntfyAppUrl(channel)}
+              </a>{' '}
+              atau tambahkan topik <span className="font-mono text-ink">{channel}</span>. Pesan Bahaya dikirim dengan prioritas maksimum (getar panjang), dan Wear OS meneruskannya ke jam. Tanda terima &ldquo;Diterima jam&rdquo; hanya dikirim oleh halaman Mode Jam.
+            </p>
+          </div>
 
           <p className="mt-2 text-[11px] text-muted">
             Pesan lewat layanan push publik ntfy.sh dengan kanal acak; jangan kirim data pribadi.{' '}
